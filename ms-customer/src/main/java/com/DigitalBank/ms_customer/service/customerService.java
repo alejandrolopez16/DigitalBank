@@ -1,22 +1,25 @@
 package com.DigitalBank.ms_customer.service;
 
 
-import com.DigitalBank.ms_customer.entity.Customer;
-import com.DigitalBank.ms_customer.repository.CustomerRepository;
-import org.springframework.stereotype.Service;
-//import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; //Se comenta, ya que para hacer pruebas, se deshabilitó la dependencia de security
-
 import java.time.LocalDate;
 import java.time.Period;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.DigitalBank.ms_customer.entity.Customer;
+import com.DigitalBank.ms_customer.repository.CustomerRepository;
 
 
 @Service
 
 public class customerService {
     private final CustomerRepository customerRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public customerService(CustomerRepository customerRepository) {
+    public customerService(CustomerRepository customerRepository, PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
+        this.passwordEncoder = passwordEncoder; 
     }
 public Customer regiCustomer(Customer newCustomer){
 
@@ -31,6 +34,9 @@ public Customer regiCustomer(Customer newCustomer){
         throw new IllegalArgumentException("Error, el número de documento ya está registrado");
     }
     newCustomer.setStatus("PENDING");
+    String passwordEncripted=passwordEncoder.encode(newCustomer.getPasswordHash());
+    newCustomer.setPasswordHash(passwordEncripted);
+
     return customerRepository.save(newCustomer);
 }
 }
